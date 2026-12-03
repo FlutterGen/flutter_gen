@@ -3,7 +3,8 @@ description: A sample project using FlutterGen.
 publish_to: 'none'
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
 
 dependencies:
   flutter:
@@ -14,6 +15,7 @@ dependencies:
 
   flutter_svg: ^2.0.0
   lottie: ^3.0.0
+  material_ui: ^1.0.0
   rive: ^0.14.0
 
 dev_dependencies:
