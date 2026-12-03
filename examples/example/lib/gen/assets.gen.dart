@@ -56,8 +56,13 @@ class $AssetsImagesGen {
       const AssetGenImage('assets/images/profile.png');
 
   /// List of all assets
-  List<AssetGenImage> get values =>
-      [chip1, chip2, logo, profileJpg, profilePng];
+  List<AssetGenImage> get values => [
+    chip1,
+    chip2,
+    logo,
+    profileJpg,
+    profilePng,
+  ];
 }
 
 class $AssetsJsonGen {
@@ -104,13 +109,13 @@ class $AssetsLottieGen {
 
   /// List of all assets
   List<LottieGenImage> get values => [
-        xuiIZ9X1Rf,
-        alarmClockLottieV440,
-        cat,
-        geometricalAnimation,
-        hamburgerArrow,
-        spinningCarrousel
-      ];
+    xuiIZ9X1Rf,
+    alarmClockLottieV440,
+    cat,
+    geometricalAnimation,
+    hamburgerArrow,
+    spinningCarrousel,
+  ];
 }
 
 class $AssetsMixGen {
@@ -178,9 +183,9 @@ class $AssetsImagesChip4Gen {
 
   /// File path: assets/images/chip4/chip4.jpg
   AssetGenImage get chip4 => const AssetGenImage(
-        'assets/images/chip4/chip4.jpg',
-        flavors: {'extern'},
-      );
+    'assets/images/chip4/chip4.jpg',
+    flavors: {'extern'},
+  );
 
   /// List of all assets
   List<AssetGenImage> get values => [chip4];
@@ -397,7 +402,8 @@ class SvgGenImage {
       placeholderBuilder: placeholderBuilder,
       semanticsLabel: semanticsLabel,
       excludeFromSemantics: excludeFromSemantics,
-      colorFilter: colorFilter ??
+      colorFilter:
+          colorFilter ??
           (color == null ? null : ColorFilter.mode(color, colorBlendMode)),
       clipBehavior: clipBehavior,
       cacheColorFilter: cacheColorFilter,
@@ -457,7 +463,8 @@ class LottieGenImage {
       BuildContext,
       Widget,
       _lottie.LottieComposition?,
-    )? frameBuilder,
+    )?
+    frameBuilder,
     ImageErrorWidgetBuilder? errorBuilder,
     double? width,
     double? height,
