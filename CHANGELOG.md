@@ -1,4 +1,8 @@
-## Unreleased
+## 5.15.1
+
+**Fix**
+
+- [#795](https://github.com/FlutterGen/flutter_gen/pull/795) Resolve the default `build.yaml` next to the target `pubspec.yaml` and ignore files without FlutterGen builder options during CLI discovery. by [@KuroGeo](https://github.com/KuroGeo)
 
 **Development**
 
