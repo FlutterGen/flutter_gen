@@ -2,8 +2,8 @@ import 'package:example/gen/assets.gen.dart' hide RiveGenImage;
 import 'package:example/gen/colors.gen.dart';
 import 'package:example/gen/fonts.gen.dart';
 import 'package:example_resources/gen/assets.gen.dart' hide RiveGenImage;
-import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rive/rive.dart' as rive;
 
 void main() {
@@ -20,12 +20,28 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         // Auto generated font from FlutterGen.
         fontFamily: MyFontFamily.raleway,
-        primarySwatch: MyColorName.crimsonRed,
+        // The generator still emits the SDK's MaterialColor type.
+        primarySwatch: MaterialColor(
+          MyColorName.crimsonRed.toARGB32(),
+          <int, Color>{
+            for (final shade in [
+              50,
+              100,
+              200,
+              300,
+              400,
+              500,
+              600,
+              700,
+              800,
+              900,
+            ])
+              shade: MyColorName.crimsonRed[shade]!,
+          },
+        ),
       ),
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('FlutterGen'),
-        ),
+        appBar: AppBar(title: const Text('FlutterGen')),
         body: Center(
           child: SingleChildScrollView(
             child: Column(
@@ -78,10 +94,7 @@ class MyApp extends StatelessWidget {
                 // Use from example_resource package.
                 MyAssets.images.icons.kmm.svg(key: const Key('kmm_svg')),
                 MyAssets.images.icons.fuchsia.svg(),
-                MyAssets.images.icons.paint.svg(
-                  width: 120,
-                  height: 120,
-                ),
+                MyAssets.images.icons.paint.svg(width: 120, height: 120),
                 // MyAssets.pictures.chip5.image(
                 //   key: const Key("chip5"),
                 //   width: 120,
@@ -158,9 +171,9 @@ class _RiveWidgetState extends State<_RiveWidget> {
         rive.RiveLoading() => const CircularProgressIndicator(),
         rive.RiveFailed() => Text('Failed to load: ${state.error}'),
         rive.RiveLoaded() => rive.RiveWidget(
-            controller: state.controller,
-            fit: rive.Fit.cover,
-          ),
+          controller: state.controller,
+          fit: rive.Fit.cover,
+        ),
       },
     );
   }

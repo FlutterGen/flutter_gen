@@ -1,3 +1,10 @@
+## Unreleased
+
+**Development**
+
+- [#791](https://github.com/FlutterGen/flutter_gen/pull/791) Update the CI toolchain to Flutter `3.50.0` and migrate the example app to `material_ui`.
+- [#784](https://github.com/FlutterGen/flutter_gen/pull/784) Allow `build` 5.x and `package_config` 3.x in `flutter_gen_runner` while retaining support for `build` 4.x and `package_config` 2.2.x. by [@Carapacik](https://github.com/Carapacik)
+
 ## 5.15.0
 
 **Feature**
@@ -301,7 +308,6 @@
 - [#294](https://github.com/FlutterGen/flutter_gen/pull/294) [**BREAKING CHANGES**] Moved the `style` and `package_parameter_enabled` to under assets.outputs scope.
 
   ```yaml
-
   # ❌ Before
   flutter_gen:
     # ...

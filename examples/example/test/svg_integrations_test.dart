@@ -1,7 +1,7 @@
 import 'package:example/gen/assets.gen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SvgIntegrationsTest extends StatelessWidget {
   const SvgIntegrationsTest({required this.theme});
@@ -21,22 +21,19 @@ void main() {
   group('Test SvgTheme behavior', () {
     const testTheme = SvgTheme(currentColor: Colors.red);
 
-    testWidgets(
-      'Passed theme should be null',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(
-          const SvgIntegrationsTest(theme: testTheme),
-        );
+    testWidgets('Passed theme should be null', (widgetTester) async {
+      await widgetTester.pumpWidget(
+        const SvgIntegrationsTest(theme: testTheme),
+      );
 
-        var finder = find.byType(SvgPicture);
-        expect(finder, findsOneWidget);
+      var finder = find.byType(SvgPicture);
+      expect(finder, findsOneWidget);
 
-        var svgWidget = widgetTester.widget<SvgPicture>(finder);
-        var loader = svgWidget.bytesLoader as SvgAssetLoader;
+      var svgWidget = widgetTester.widget<SvgPicture>(finder);
+      var loader = svgWidget.bytesLoader as SvgAssetLoader;
 
-        expect(loader.theme, isNull);
-      },
-    );
+      expect(loader.theme, isNull);
+    });
 
     testWidgets(
       'Taken theme of SvgAssetLoader equals with one passed to parent DefaultSvgTheme',
