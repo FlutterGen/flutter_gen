@@ -1,8 +1,158 @@
 name: flutter_gen_repository
+publish_to: none
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.9.0
+
+workspace:
+  - packages/command
+  - packages/core
+  - packages/runner
+  - examples/example
+  - examples/example_resources
+  - examples/example_workspace
 
 dev_dependencies:
   lints: any # Ignoring the version to allow editing across SDK versions.
-  melos: ^6.0.0
+  melos: ^8.11.0
+
+melos:
+  ide:
+    intellij:
+      enabled: true
+      moduleNamePrefix: ''
+
+  command:
+    clean:
+      hooks:
+        post:
+          exec:
+            command: flutter clean
+            concurrency: 1
+          description: flutter clean
+
+  scripts:
+    upgrade:
+      exec:
+        command: dart pub upgrade
+        concurrency: 1
+      packageFilters:
+        flutter: false
+      description: dart pub upgrade
+
+    format:
+      run: |
+        find . -name "*.dart" \
+          -not -path "*/actual_data/*" \
+          -not -path "*/.dart_tool/*" \
+          -not -path "*/build/*" \
+          -print0 | xargs -0 dart format --set-exit-if-changed
+        git --no-pager diff --exit-code
+      description: Format Dart files and exit if unstaged changes exist
+
+    build:
+      exec: flutter build apk
+      packageFilters:
+        scope: example
+      description: flutter build apk
+
+    gen:build_runner:
+      exec: dart run build_runner build -d
+      packageFilters:
+        ignore:
+          - example
+          - example_resources
+          - example_workspace_root
+        dependsOn: build_runner
+      description: dart run build_runner build --delete-conflicting-outputs
+
+    gen:examples:command:
+      exec: dart ../../packages/command/bin/flutter_gen_command.dart
+      packageFilters:
+        scope:
+          - example
+          - example_resources
+      description: dart ../../packages/command/bin/flutter_gen_command.dart
+
+    gen:examples:build_runner:
+      exec:
+        command: dart run build_runner clean; dart run build_runner build -d
+        concurrency: 1
+      packageFilters:
+        scope:
+          - example
+          - example_resources
+      description: dart run build_runner build --delete-conflicting-outputs
+
+    gen:examples:workspace:command:
+      exec: dart ../../packages/command/bin/flutter_gen_command.dart --workspace -c pubspec.yaml
+      packageFilters:
+        scope: example_workspace_root
+      description: dart ../../packages/command/bin/flutter_gen_command.dart --workspace -c pubspec.yaml
+
+    gen:examples:workspace:build_runner:
+      exec: dart run build_runner clean; dart run build_runner build --workspace -d
+      packageFilters:
+        scope: example_workspace_root
+      description: dart run build_runner build --workspace --delete-conflicting-outputs
+
+    gen:actual_data:
+      run: dart packages/core/scripts/generate_facts.dart
+      description: Generate actual data for tests.
+
+    test:
+      run: |
+        melos test:dart --no-select
+        melos test:flutter --no-select
+      description: dart & flutter test
+
+    test:dart:
+      exec:
+        command: dart test --concurrency=1
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        flutter: false
+        dependsOn: test
+      description: dart test
+
+    test:flutter:
+      exec:
+        command: flutter test --concurrency=1
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        flutter: true
+        dependsOn: flutter_test
+      description: flutter test
+
+    coverage:
+      run: |
+        bash ./scripts/coverage.sh packages/core
+      description: bash ./scripts/coverage.sh packages/core
+
+    test:xml-matrix:
+      run: dart scripts/test_xml_versions.dart
+      description: Run flutter_gen_core tests against both supported xml majors (6.x and 7.x)
+
+    publish:force:
+      exec:
+        command: dart pub publish -f
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        scope:
+          - flutter_gen
+          - flutter_gen_core
+          - flutter_gen_runner
+
+    publish:dry:
+      exec:
+        command: dart pub publish --dry-run
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        scope:
+          - flutter_gen
+          - flutter_gen_core
+          - flutter_gen_runner
