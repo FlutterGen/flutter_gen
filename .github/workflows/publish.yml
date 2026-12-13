@@ -16,7 +16,7 @@ jobs:
       - uses: dart-lang/setup-dart@v1
       - uses: flutter-actions/setup-flutter@v4.0
       - name: Install dependencies
-        run: dart pub get
+        run: flutter pub get
       - name: Prepare workspace
         uses: bluefireteam/melos-action@v3
       - name: Publish

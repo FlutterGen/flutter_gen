@@ -3,7 +3,9 @@ description: A sample project using FlutterGen.
 publish_to: 'none'
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.6.0
+
+resolution: workspace
 
 dependencies:
   flutter:

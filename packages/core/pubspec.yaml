@@ -7,10 +7,9 @@ documentation: https://github.com/FlutterGen/flutter_gen
 issue_tracker: https://github.com/FlutterGen/flutter_gen/issues
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.6.0
 
-version_gen:
-  path: lib/
+resolution: workspace
 
 dependencies:
   meta: ^1.7.0
@@ -38,4 +37,3 @@ dev_dependencies:
   test: ^1.16.0
   build_runner: ^2.0.0
   json_serializable: ^6.0.0
-  version_gen: ^1.0.1

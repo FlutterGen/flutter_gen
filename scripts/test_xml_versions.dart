@@ -6,8 +6,8 @@
 // never exercises the 6.x line.
 //
 // This script pins each major in turn via a temporary `pubspec_overrides.yaml`
-// (gitignored) and runs the core test suite against it, so a regression on
-// either xml 6.x or 7.x is caught.
+// (gitignored) in the pub workspace root and runs the core test suite against
+// it, so a regression on either xml 6.x or 7.x is caught.
 //
 // The 6.x pass also pins `image` below 4.9.0: `image` 4.9.0+ requires `xml`
 // ^7.0.1, so a downstream package constrained to `xml` 6.x resolves `image`
@@ -24,8 +24,11 @@
 import 'dart:io';
 
 Future<void> main() async {
-  final coreDir = Directory('${_repoRoot().path}/packages/core');
-  final override = File('${coreDir.path}/pubspec_overrides.yaml');
+  final rootDir = _repoRoot();
+  final coreDir = Directory('${rootDir.path}/packages/core');
+  // Dependency overrides apply to the whole pub workspace, so they have to be
+  // placed next to the root pubspec.yaml.
+  final override = File('${rootDir.path}/pubspec_overrides.yaml');
 
   // Always remove the temporary override and re-resolve so the working tree
   // and lockfile are left in their default state, even if a pass fails.
@@ -34,7 +37,7 @@ Future<void> main() async {
     Process.runSync(
       Platform.resolvedExecutable,
       ['pub', 'get'],
-      workingDirectory: coreDir.path,
+      workingDirectory: rootDir.path,
     );
   }
 
@@ -44,6 +47,7 @@ Future<void> main() async {
     // for a downstream package constrained to xml 6.x.
     await _runPass(
       '^6.0.0',
+      rootDir,
       coreDir,
       override,
       extraOverrides: {'image': "'>=4.5.4 <4.9.0'"},
@@ -51,10 +55,12 @@ Future<void> main() async {
 
     final dart = _dartVersion();
     if (dart.major > 3 || (dart.major == 3 && dart.minor >= 11)) {
-      await _runPass('^7.0.0', coreDir, override);
+      await _runPass('^7.0.0', rootDir, coreDir, override);
     } else {
-      stdout.writeln('\n⚠️  Skipping xml 7.x pass: requires Dart >= 3.11 '
-          '(found ${dart.major}.${dart.minor}).');
+      stdout.writeln(
+        '\n⚠️  Skipping xml 7.x pass: requires Dart >= 3.11 '
+        '(found ${dart.major}.${dart.minor}).',
+      );
     }
   } catch (error) {
     cleanup();
@@ -63,12 +69,14 @@ Future<void> main() async {
   }
 
   cleanup();
-  stdout
-      .writeln('\n✅ flutter_gen_core passed against all checked xml versions.');
+  stdout.writeln(
+    '\n✅ flutter_gen_core passed against all checked xml versions.',
+  );
 }
 
 Future<void> _runPass(
   String constraint,
+  Directory rootDir,
   Directory coreDir,
   File override, {
   Map<String, String> extraOverrides = const {},
@@ -79,8 +87,8 @@ Future<void> _runPass(
   final overrides = StringBuffer('dependency_overrides:\n  xml: $constraint\n');
   extraOverrides.forEach((name, c) => overrides.writeln('  $name: $c'));
   override.writeAsStringSync(overrides.toString());
-  await _dart(['pub', 'get'], coreDir);
-  stdout.writeln('-> resolved xml ${_resolvedXmlVersion(coreDir)}');
+  await _dart(['pub', 'get'], rootDir);
+  stdout.writeln('-> resolved xml ${_resolvedXmlVersion(rootDir)}');
   await _dart(['test'], coreDir);
 }
 
@@ -104,16 +112,18 @@ Future<void> _dart(List<String> args, Directory cwd) async {
   return (major: int.parse(parts[0]), minor: int.parse(parts[1]));
 }
 
-/// Reads the resolved `xml` version out of `packages/core/pubspec.lock`.
-String _resolvedXmlVersion(Directory coreDir) {
-  final lock = File('${coreDir.path}/pubspec.lock');
+/// Reads the resolved `xml` version out of the workspace `pubspec.lock`.
+String _resolvedXmlVersion(Directory rootDir) {
+  final lock = File('${rootDir.path}/pubspec.lock');
   if (!lock.existsSync()) return 'unknown';
   final lines = lock.readAsLinesSync();
   for (var i = 0; i < lines.length; i++) {
     if (lines[i].trimRight() == '  xml:') {
-      for (var j = i + 1;
-          j < lines.length && lines[j].startsWith('    ');
-          j++) {
+      for (
+        var j = i + 1;
+        j < lines.length && lines[j].startsWith('    ');
+        j++
+      ) {
         final match = RegExp(r'version:\s*"?([^"\s]+)"?').firstMatch(lines[j]);
         if (match != null) return match.group(1)!;
       }
@@ -122,12 +132,18 @@ String _resolvedXmlVersion(Directory coreDir) {
   return 'unknown';
 }
 
-/// Locates the melos workspace root by walking up from this script's location,
+/// Locates the pub workspace root by walking up from this script's location,
 /// falling back to the current directory (melos runs scripts from the root).
 Directory _repoRoot() {
   var dir = File.fromUri(Platform.script).parent;
   while (dir.path != dir.parent.path) {
-    if (File('${dir.path}/melos.yaml').existsSync()) return dir;
+    final pubspec = File('${dir.path}/pubspec.yaml');
+    if (pubspec.existsSync() &&
+        pubspec.readAsStringSync().contains(
+          RegExp(r'^melos:', multiLine: true),
+        )) {
+      return dir;
+    }
     dir = dir.parent;
   }
   return Directory.current;
